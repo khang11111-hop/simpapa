@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vice City - Open World</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="hud">
+        <h1>VICE CITY</h1>
+        <div class="money">$500</div>
+        <div id="status">Đang đi bộ</div>
+        <div id="clock">12:00</div>
+        <div class="help">
+            <b>ĐIỀU KHIỂN</b>
+            <p>W A S D - Di chuyển</p>
+            <p>SHIFT - Chạy nhanh</p>
+            <p>SPACE - Nhảy</p>
+            <p>E - Lên / xuống xe</p>
+            <p>Chuột - Xoay camera</p>
+            <p>ESC - Thả chuột</p>
+        </div>
+    </div>
+
+    <div id="minimap">
+        <canvas id="mapCanvas" width="180" height="180"></canvas>
+    </div>
+
+    <div id="crosshair">+</div>
+    <div id="message">CLICK ĐỂ BẮT ĐẦU</div>
+
+    <script type="module" src="game.js"></script>
+</body>
+</html>

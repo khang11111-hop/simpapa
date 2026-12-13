@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BẾP NHÀ — Thực Đơn Món Ăn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="brand">
+        <a href="trangchu.html" class="brand-icon">B</a>
+        <div>
+          <span class="brand-name">BẾP NHÀ</span>
+          <span class="brand-sub">Cơm ngon chuẩn vị gia đình</span>
+        </div>
+      </a>
+
+      <button id="open-cart-btn" class="cart-trigger">
+        <span>🛒 Giỏ hàng</span>
+        <span id="cart-count" class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="hero-banner">
+      <div>
+        <h1>Thực đơn món ăn hôm nay</h1>
+        <p>Chế biến nóng hổi mỗi ngày từ nguyên liệu tươi sạch. Chọn món yêu thích và thêm vào giỏ để đặt ngay.</p>
+      </div>
+      <div class="hero-tag">🔥 Giao nóng trong 30 phút</div>
+    </section>
+
+    <!-- Bộ lọc & Tìm kiếm -->
+    <div class="toolbar">
+      <div id="category-tabs" class="categories">
+        <button class="cat-btn active" data-cat="all">Tất cả món</button>
+        <button class="cat-btn" data-cat="com">Cơm & Món mặn</button>
+        <button class="cat-btn" data-cat="nuoc">Bún & Phở</button>
+        <button class="cat-btn" data-cat="khaivi">Khai vị & Ăn kèm</button>
+      </div>
+
+      <div class="search-sort">
+        <input
+          type="text"
+          id="search-input"
+          class="input-control"
+          placeholder="Tìm tên món ăn..."
+        />
+        <select id="sort-select" class="input-control">
+          <option value="default">Sắp xếp: Mặc định</option>
+          <option value="price-asc">Giá: Thấp đến cao</option>
+          <option value="price-desc">Giá: Cao đến thấp</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Lưới món ăn -->
+    <section id="menu-grid" class="menu-grid"></section>
+  </main>
+
+  <!-- Ngăn kéo giỏ hàng -->
+  <div id="cart-overlay" class="overlay"></div>
+  <aside id="cart-drawer" class="drawer" aria-label="Giỏ hàng">
+    <div class="drawer-header">
+      <h2>Giỏ hàng của bạn</h2>
+      <button id="close-cart-btn" class="close-btn" aria-label="Đóng">✕</button>
+    </div>
+
+    <div id="cart-items" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div class="total-line">
+        <span>Tổng thanh toán</span>
+        <strong id="cart-total">0 ₫</strong>
+      </div>
+      <button id="checkout-btn" class="checkout-btn">Đặt món ngay</button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Ảnh món ăn: đặt file vào thư mục images/ cùng cấp với file này
+    const FOODS = [
+      {
+        id: 1,
+        name: "Cơm Sườn Nướng Mật Ong",
+        category: "com",
+        categoryLabel: "Cơm & Món mặn",
+        price: 55000,
+        desc: "Sườn cốt lết ướp mật ong nướng than hoa, kèm đồ chua và mỡ hành.",
+        image: "https://images.openai.com/static-rsc-4/CWriSXd4-fJKoqr0oxub5mOQG69lDLASvHcuyZOvL3wGOKSSkwEykr2blp84Gm_9yWfkvJaOl0x-5-gQXOs4wuDOwxZTRXJFb4B2UoKuPUOrYp1PoerDoxhLg06kWxn4D78Xoq4Uf_8Y5W509rkP5hCprI5Ar3mI2nrOysl2lkg?purpose=inline"
+      },
+      {
+        id: 2,
+        name: "Phở Bò Tái Nạm",
+        category: "nuoc",
+        categoryLabel: "Bún & Phở",
+        price: 60000,
+        desc: "Nước dùng ninh xương 12 tiếng thơm thảo mộc, thịt bò tươi mềm.",
+        image:"https://static.wixstatic.com/media/6e1415_db9612de8c834907abad04852e153633~mv2.jpg/v1/fill/w_670,h_404,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/6e1415_db9612de8c834907abad04852e153633~mv2.jpg"
+      },
+      {
+        id: 3,
+        name: "Cơm Gà Xối Mỡ Giòn Da",
+        category: "com",
+        categoryLabel: "Cơm & Món mặn",
+        price: 52000,
+        desc: "Đùi gà góc tư chiên giòn rụm, cơm chiên tỏi thơm béo kèm xì dầu.",
+        image: "https://images.openai.com/static-rsc-4/VPn1WBUfiAqZT5VafPNaV3DFiMLzaWMulB709wakVrwGnQDW4rBZ4BHoa9U3AlBXJtrMXmUD3Mz9k5Rs9KURA_f2WDfrVLsiETjT600u-vN4uRBW16BhspxzxF2k0NUDS3EShq2LECMRANJYR501PtvwEj58ECZ9eOPs7LE49Gj3CKZk_CC4Udf-fLdaYhMe?purpose=fullsize"
+      },
+      {
+        id: 4,
+        name: "Bún Thịt Nướng Chả Giò",
+        category: "nuoc",
+        categoryLabel: "Bún & Phở",
+        price: 48000,
+        desc: "Thịt nạc vai nướng sả, chả giò rế giòn tan, rau sống và nước mắm chua ngọt.",
+        image: "https://images.openai.com/static-rsc-4/egMK9GUmQauUGH9NYJwtQe3jnlpFEWgb_vWUrrx3trk9wDjLm3zxnymY9rMD5plvPR4Efa_WeK7wKBsVbpZQ2Pn4uzsknZGc67yVYx2YPOAv5L-BSBgMwITj2BZ372lpEBU9Of17snBtFiB_Ru5k32tETjP1STE357IhInv5s6PJDCr9kqfC_fhcZlTwNnMX?purpose=fullsize"
+      },
+      {
+        id: 5,
+        name: "Cá Kho Tộ Tiêu Xanh",
+        category: "com",
+        categoryLabel: "Cơm & Món mặn",
+        price: 65000,
+        desc: "Cá lóc đồng kho tộ đậm đà cùng tiêu xanh, ăn kèm cơm trắng nóng.",
+        image: "https://images.openai.com/static-rsc-4/J70QRjo953xnGRYU4FNnWcLA1nl1sh7y-zV5kmurscndvVRWV4Ep5QDHEiLtIcoNEXXeKsEZ---4J1owvUam7GzXl0P4eASqQpo9OVtr1oW950saQEXOfF2zo88xKY8LLFFC-iV_RHRPoWoXRg3_D0OuZtqr2zt0DCzP5vnBerMw61Lk5Cwj4uM9MuewvyXT?purpose=fullsize"
+      },
+      {
+        id: 6,
+        name: "Bún Bò Huế Đặc Biệt",
+        category: "nuoc",
+        categoryLabel: "Bún & Phở",
+        price: 62000,
+        desc: "Đậm vị sả ruốc Huế với bắp bò, giò heo và chả cua truyền thống.",
+        image: "https://images.openai.com/static-rsc-4/aYyaNCFz-asCv43V0KuRn4K4hCx6A1WY-1LKpmwwV_3Msu9inlDvItlfwj_aEMqqBMib2y5_BgTVGX7UVQ4IxwGCpU_nlP3P9yyG4HvvyoIL6Hn493pvthmdSM52AVhnhDW_dsxhkMbWhtjoX_odRQktMH2WJY6d1MwcaN552cUHy7fa8nfGQt3XANb5B3BQ?purpose=fullsize"
+      },
+      {
+        id: 7,
+        name: "Gỏi Cuốn Tôm Thịt (3 Cuốn)",
+        category: "khaivi",
+        categoryLabel: "Khai vị & Ăn kèm",
+        price: 35000,
+        desc: "Tôm tươi, thịt ba chỉ luộc, bún và rau thơm cuốn bánh tráng mềm.",
+        image: "https://images.openai.com/static-rsc-4/6reuupNcmimsLVoc8JDYYFiw0PvXiWyK54D9m1v9HvZesqZ5Elu_eGElRpISO70mKGCVLqe12wgk6PVR67RvLKIf4Nwdzgiw-X65bwQA2lzu5C2-gluoSI1bRGzMM6wlXuxDpsstEZ5slCGxGxYEE6nLCZoTW4PYswdqxKzWbemSNxDuh6CtPCNvzxpr4EgA?purpose=fullsize"
+      },
+      {
+        id: 8,
+        name: "Chả Giò Hải Sản Giòn Rụm",
+        category: "khaivi",
+        categoryLabel: "Khai vị & Ăn kèm",
+        price: 40000,
+        desc: "Nhân tôm mực băm nhuyễn quyện sốt mayonnaise, chiên vàng giòn.",
+        image: "https://images.openai.com/static-rsc-4/_AZRrfOg8g6pyP8pTivsVuq4Utv1F9C2XddKuxEWpIcsv_7EfdP1itZYaBZpjNa16Pf7-muOggjD0xALCq0Pa1y6xD9IqyPLIWSAL-kfMGJXzM0alivWV7YthHFsxadu63npGsw3j_PjT9Y2wGkjNt-8M4y6OFXTLMbg9_hb7Hb_CFrkOFgiuId5RU2eviRB?purpose=fullsize"
+      }
+    ];
+
+    const STORAGE_KEY = "bep_nha_food_cart_v1";
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let selectedCategory = "all";
+    let searchQuery = "";
+    let sortBy = "default";
+
+    const formatMoney = (n) => new Intl.NumberFormat("vi-VN").format(n) + " ₫";
+
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function addToCart(id) {
+      const food = FOODS.find((f) => f.id === id);
+      if (!food) return;
+
+      const existing = cart.find((item) => item.id === id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ id: food.id, name: food.name, price: food.price, quantity: 1 });
+      }
+
+      saveCart();
+      renderCart();
+      showToast(`Đã thêm "${food.name}" vào giỏ`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find((i) => i.id === id);
+      if (!item) return;
+
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart = cart.filter((i) => i.id !== id);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(id) {
+      cart = cart.filter((i) => i.id !== id);
+      saveCart();
+      renderCart();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+
+      let filtered = FOODS.filter((food) => {
+        const matchCat = selectedCategory === "all" || food.category === selectedCategory;
+        const matchText = food.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
+        return matchCat && matchText;
+      });
+
+      if (sortBy === "price-asc") {
+        filtered = [...filtered].sort((a, b) => a.price - b.price);
+      } else if (sortBy === "price-desc") {
+        filtered = [...filtered].sort((a, b) => b.price - a.price);
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#646e68; padding:40px 0;">Không tìm thấy món ăn phù hợp.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (food) => `
+          <article class="food-card">
+            <div class="food-thumb" style="position:relative; overflow:hidden; background:#f1f3f1;">
+              <span class="food-badge" style="position:absolute; z-index:1;">${food.categoryLabel}</span>
+              <img
+                src="${food.image}"
+                alt="${food.name}"
+                loading="lazy"
+                style="width:100%; height:100%; object-fit:cover; display:block;"
+                onerror="this.style.visibility='hidden'"
+              />
+            </div>
+            <div class="food-body">
+              <h3 class="food-title">${food.name}</h3>
+              <p class="food-desc">${food.desc}</p>
+              <div class="food-footer">
+                <span class="food-price">${formatMoney(food.price)}</span>
+                <button class="add-btn" onclick="addToCart(${food.id})">+ Thêm vào giỏ</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function renderCart() {
+      const countEl = document.getElementById("cart-count");
+      const itemsEl = document.getElementById("cart-items");
+      const totalEl = document.getElementById("cart-total");
+
+      const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      countEl.textContent = totalQty;
+      totalEl.textContent = formatMoney(totalAmount);
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<div class="empty-cart">Giỏ hàng đang trống.<br/>Hãy chọn món ăn ngon từ thực đơn nhé!</div>`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <h4>${item.name}</h4>
+              <span>${formatMoney(item.price * item.quantity)}</span>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <strong>${item.quantity}</strong>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+              <button class="remove-btn" onclick="removeItem(${item.id})">Xóa</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function setDrawer(open) {
+      document.getElementById("cart-drawer").classList.toggle("open", open);
+      document.getElementById("cart-overlay").classList.toggle("open", open);
+    }
+
+    // Sự kiện lọc & tìm kiếm
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCategory = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      sortBy = e.target.value;
+      renderMenu();
+    });
+
+    // Sự kiện giỏ hàng
+    document.getElementById("open-cart-btn").addEventListener("click", () => setDrawer(true));
+    document.getElementById("close-cart-btn").addEventListener("click", () => setDrawer(false));
+    document.getElementById("cart-overlay").addEventListener("click", () => setDrawer(false));
+
+    document.getElementById("checkout-btn").addEventListener("click", () => {
+      if (cart.length === 0) {
+        showToast("Vui lòng chọn ít nhất 1 món ăn!");
+        return;
+      }
+      alert("🎉 Đặt món thành công! Bếp Nhà đang chuẩn bị đơn hàng cho bạn.");
+      cart = [];
+      saveCart();
+      renderCart();
+      setDrawer(false);
+    });
+
+    renderMenu();
+    renderCart();
+  </script>
+
+</body>
+</html>

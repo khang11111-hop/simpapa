@@ -1,0 +1,245 @@
+
+/* CÀI ĐẶT CHUNG */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f0e5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* KHUNG CHÍNH */
+.login-container {
+    width: 900px;
+    max-width: 100%;
+    min-height: 560px;
+    display: flex;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px #00000020;
+}
+
+/* BÊN TRÁI */
+.login-banner {
+    width: 42%;
+    background:
+        linear-gradient(#174b31c9, #174b31c9),
+        url("https://images.unsplash.com/photo-1547592180-85f173990554?w=900")
+        center/cover;
+
+    color: white;
+    padding: 55px 35px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-banner h1 {
+    font-size: 32px;
+    margin-bottom: 65px;
+    letter-spacing: 2px;
+}
+
+.login-banner h2 {
+    font-size: 29px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+.login-banner p {
+    line-height: 1.8;
+    font-size: 15px;
+    color: #eeeeee;
+}
+
+.back-home {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    border: 1px solid white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin-top: 35px;
+    width: fit-content;
+    transition: 0.3s;
+}
+
+.back-home:hover {
+    background: white;
+    color: #245c3b;
+}
+
+/* BÊN PHẢI */
+.login-form {
+    width: 58%;
+    padding: 50px 55px;
+}
+
+.login-form h2 {
+    color: #245c3b;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* ẨN RADIO */
+.login-form input[type="radio"] {
+    display: none;
+}
+
+/* TAB */
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #eeeeee;
+    margin-bottom: 25px;
+}
+
+.tabs label {
+    width: 50%;
+    text-align: center;
+    padding: 13px;
+    cursor: pointer;
+    color: #888;
+    font-weight: bold;
+}
+
+/* TAB ĐƯỢC CHỌN */
+#login-tab:checked ~ .tabs label[for="login-tab"],
+#register-tab:checked ~ .tabs label[for="register-tab"] {
+    color: #287a45;
+    border-bottom: 3px solid #287a45;
+}
+
+/* ẨN HIỆN FORM */
+.form-content form {
+    display: none;
+}
+
+#login-tab:checked ~ .form-content .login-content {
+    display: block;
+}
+
+#register-tab:checked ~ .form-content .register-content {
+    display: block;
+}
+
+/* NHÃN */
+.login-form form > label {
+    display: block;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+/* Ô NHẬP */
+.login-form form > input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.login-form form > input:focus {
+    border-color: #287a45;
+    box-shadow: 0 0 0 2px #287a4520;
+}
+
+/* TÙY CHỌN */
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 22px;
+    color: #666;
+}
+
+.options a {
+    color: #287a45;
+    text-decoration: none;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* NÚT ĐĂNG NHẬP */
+.login-form form button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #287a45;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-form form button:hover {
+    background: #195c32;
+}
+
+/* CHUYỂN TAB */
+.switch-text {
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+    margin-top: 25px;
+}
+
+.switch-text label {
+    color: #287a45;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-banner,
+    .login-form {
+        width: 100%;
+    }
+
+    .login-banner {
+        padding: 30px;
+    }
+
+    .login-banner h1 {
+        margin-bottom: 20px;
+    }
+
+    .login-banner h2 {
+        font-size: 23px;
+    }
+
+    .login-form {
+        padding: 35px 25px;
+    }
+}
